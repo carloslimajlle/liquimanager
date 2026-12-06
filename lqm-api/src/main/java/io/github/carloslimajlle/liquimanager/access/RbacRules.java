@@ -49,6 +49,9 @@ public final class RbacRules {
             // The emergency account signs in with its own credentials, before it has any identity.
             rule("POST", "/auth/break-glass(/logout)?", null),
 
+            // The IDE plugin asks where the changesets of the open file are: a question with a body, so a POST that only reads.
+            rule("POST", "/projects/[^/]+/ide/changesets", "assignment:view"),
+
             // Reading what the screens need to explain themselves is `view`; the dry-run only reads.
             rule("POST", "/policy-checks/[^/]+/test", "assignment:view"),
 

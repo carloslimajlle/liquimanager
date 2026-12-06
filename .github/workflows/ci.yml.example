@@ -143,6 +143,31 @@ jobs:
       # The component catalogue (phase 0): a story that no longer compiles against its component fails here.
       - run: npm run build-storybook
 
+  # The IntelliJ plugin (Gradle, outside the Maven reactor). It embeds the engine, so it is built from this commit's engine.
+  intellij:
+    name: IntelliJ plugin (tests, zip)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - name: Install the engine and the client in the local Maven repository
+        run: mvn -B -ntp -pl lqm-core-client -am install -DskipTests
+      - uses: gradle/actions/setup-gradle@v4
+      # The unit tests, the headless IDE tests, and DefaultPoliciesTest, which reads the seed in lqm-api.
+      - name: Test and build the plugin
+        working-directory: lqm-intellij
+        # sh, not ./gradlew: a commit made on Windows does not keep the executable bit.
+        run: sh ./gradlew --no-daemon test buildPlugin
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lqm-intellij
+          path: lqm-intellij/build/distributions/*.zip
+          retention-days: 14
+
   # The images the repository ships. Each compiles on Java 21 inside its own Dockerfile, so this also proves the Dockerfile.
   image:
     name: Image ${{ matrix.image }}

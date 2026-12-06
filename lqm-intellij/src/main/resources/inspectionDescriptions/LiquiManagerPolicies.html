@@ -1,0 +1,14 @@
+<html>
+<body>
+Aplica as políticas do LiquiManager aos changelogs do Liquibase (XML, YAML, JSON e SQL formatado), com o mesmo motor que a
+esteira usa no <code>lqm checks run</code>.
+<p>Cada finding aparece no changeset que o causou. A gravidade segue a regra da esteira:</p>
+<ul>
+  <li><b>Erro</b>: a gravidade alcança o limite de bloqueio do pacote; a esteira barra o deploy.</li>
+  <li><b>Aviso</b>: MAJOR ou acima, abaixo do limite; a esteira avisa.</li>
+  <li><b>Aviso fraco</b>: MINOR e INFO, e o que uma exceção vigente isenta.</li>
+</ul>
+<p>O pacote é o padrão do LiquiManager, ou o do projeto em <code>.lqm/policies.json</code>. Dialeto e ambiente ficam em
+Settings → Tools → LiquiManager.</p>
+</body>
+</html>

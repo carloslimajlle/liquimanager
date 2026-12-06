@@ -1,0 +1,76 @@
+<idea-plugin>
+    <id>io.github.carloslimajlle.liquimanager</id>
+    <name>LiquiManager</name>
+    <vendor>LiquiManager</vendor>
+
+    <description><![CDATA[
+    <p>As políticas do <b>LiquiManager</b> no editor, enquanto o changelog do Liquibase é escrito.</p>
+    <p>Os checks rodam no próprio IDE, com o mesmo motor que a esteira usa no <code>lqm checks run</code>: o que aparece
+    sublinhado aqui é o que o merge request vai apontar.</p>
+    <ul>
+      <li>Changelogs em XML, YAML, JSON e SQL formatado.</li>
+      <li>Cada finding aparece no changeset que o causou e na aba Problems; o que bloquearia o deploy aparece como erro.</li>
+      <li>Sem servidor, usa o pacote padrão do LiquiManager. Com o projeto ligado (<code>.lqm/project.json</code>) e o login
+      pelo SSO, usa o pacote do projeto e mostra, ao lado de cada changeset, em que ambiente ele já rodou; editar um changeset
+      que já rodou vira erro, porque o próximo deploy falharia na validação do checksum.</li>
+      <li>Ações no seu banco local (update, update-sql, rollback, status), que recusam qualquer banco compartilhado.</li>
+      <li>A janela LiquiManager: changesets por ambiente, operações, pendências e o console do banco local.</li>
+      <li>Configuração em Settings → Tools → LiquiManager; liga e desliga em Settings → Editor → Inspections.</li>
+    </ul>
+    ]]></description>
+
+    <depends>com.intellij.modules.platform</depends>
+    <depends>com.intellij.modules.xml</depends>
+    <depends optional="true" config-file="lqm-yaml.xml">org.jetbrains.plugins.yaml</depends>
+    <depends optional="true" config-file="lqm-json.xml">com.intellij.modules.json</depends>
+    <depends optional="true" config-file="lqm-sql.xml">com.intellij.database</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <projectConfigurable parentId="tools" id="io.github.carloslimajlle.liquimanager.settings"
+                             displayName="LiquiManager"
+                             instance="io.github.carloslimajlle.liquimanager.intellij.LqmConfigurable"/>
+
+        <localInspection language="" shortName="LiquiManagerPolicies"
+                         displayName="Políticas do LiquiManager" groupName="LiquiManager"
+                         enabledByDefault="true" level="WARNING"
+                         implementationClass="io.github.carloslimajlle.liquimanager.intellij.LqmPolicyInspection"/>
+
+        <externalAnnotator language="XML"
+                           implementationClass="io.github.carloslimajlle.liquimanager.intellij.LqmPolicyAnnotator"/>
+        <!-- Formatted SQL in an IDE without the Database plugin, where a .sql file is plain text. -->
+        <externalAnnotator language="TEXT"
+                           implementationClass="io.github.carloslimajlle.liquimanager.intellij.LqmPolicyAnnotator"/>
+
+        <editorNotificationProvider implementation="io.github.carloslimajlle.liquimanager.intellij.LqmEditorBanner"/>
+        <notificationGroup id="LiquiManager" displayType="BALLOON"/>
+        <toolWindow id="LiquiManager" anchor="bottom" icon="AllIcons.Toolwindows.ToolWindowDataView"
+                    factoryClass="io.github.carloslimajlle.liquimanager.intellij.LqmToolWindow"/>
+    </extensions>
+
+    <actions>
+        <group id="LiquiManager.Menu" text="LiquiManager" popup="true">
+            <add-to-group group-id="ToolsMenu" anchor="last"/>
+            <action id="LiquiManager.Login" class="io.github.carloslimajlle.liquimanager.intellij.actions.LqmLoginAction"
+                    text="Entrar no LiquiManager" description="Login pelo SSO da empresa, no navegador"/>
+            <action id="LiquiManager.Logout" class="io.github.carloslimajlle.liquimanager.intellij.actions.LqmLogoutAction"
+                    text="Sair do LiquiManager" description="Esquece a sessão e encerra o login no SSO"/>
+            <action id="LiquiManager.Link" class="io.github.carloslimajlle.liquimanager.intellij.actions.LqmLinkProjectAction"
+                    text="Ligar este projeto…" description="Cria ou abre .lqm/project.json"/>
+            <separator/>
+            <group id="LiquiManager.Local" text="Banco local" popup="false">
+                <action id="LiquiManager.Local.Status" class="io.github.carloslimajlle.liquimanager.intellij.actions.LqmLocalAction$Status"
+                        text="Ver o que falta aplicar no banco local" icon="AllIcons.Actions.ShowAsTree"/>
+                <action id="LiquiManager.Local.UpdateSql" class="io.github.carloslimajlle.liquimanager.intellij.actions.LqmLocalAction$UpdateSql"
+                        text="Ver o SQL que seria aplicado no banco local" icon="AllIcons.Actions.ShowCode"/>
+                <action id="LiquiManager.Local.Update" class="io.github.carloslimajlle.liquimanager.intellij.actions.LqmLocalAction$Update"
+                        text="Aplicar no banco local" icon="AllIcons.Actions.Execute"/>
+                <action id="LiquiManager.Local.Rollback" class="io.github.carloslimajlle.liquimanager.intellij.actions.LqmLocalAction$RollbackOne"
+                        text="Desfazer o último changeset no banco local" icon="AllIcons.Actions.Rollback"/>
+            </group>
+        </group>
+        <group id="LiquiManager.EditorMenu" text="LiquiManager" popup="true">
+            <add-to-group group-id="EditorPopupMenu" anchor="last"/>
+            <reference ref="LiquiManager.Local"/>
+        </group>
+    </actions>
+</idea-plugin>

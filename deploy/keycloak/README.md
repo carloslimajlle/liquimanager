@@ -20,6 +20,7 @@ de desenvolvimento: nada é exigido e `X-LQM-User` representa um usuário.
 | Client | Tipo | Para quê |
 |--------|------|----------|
 | `lqm-web` | público, Authorization Code + PKCE (S256), sem segredo | A SPA. Redireciona de volta para `localhost:5173` e `localhost:5180`. Seus tokens levam o claim `groups` e a audiência `lqm-api`. |
+| `lqm-intellij` | público, Authorization Code + PKCE (S256), sem segredo | O plugin do IntelliJ, como app nativo (RFC 8252): login no navegador do sistema, de volta para uma porta que o plugin abre em `127.0.0.1` (qualquer porta: o redirect cadastrado é `http://127.0.0.1/*`). Mesmos claims e audiência do `lqm-web`. |
 | `lqm-api` | só portador (bearer-only) | O servidor de recursos: só valida tokens, ninguém faz login por ele. |
 
 Coletores e pipelines não usam o Keycloak: autenticam com **tokens de serviço** `lqm_…` (tela Tokens).

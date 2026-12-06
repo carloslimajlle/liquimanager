@@ -30,6 +30,7 @@ ficam em inglês nos dois lados — são vocabulário de domínio, não prosa.
 | `lqm-spring-boot-starter/` | Auto-config para serviços que rodam Liquibase no startup |
 | `lqm-worker/` | Jobs: drift, métricas, scanner, notificações |
 | `lqm-web/` | SPA React. `lqm-web/Dockerfile` a serve atrás do Nginx (`--profile web` no compose) |
+| `lqm-intellij/` | Plugin do IntelliJ. Projeto **Gradle**, fora do reator Maven: consome `lqm-policy-engine` e `lqm-core-client` do `~/.m2` (rode `mvn -pl lqm-core-client -am install -DskipTests` antes). `DefaultPoliciesTest` compara o pacote embarcado com o seed do `lqm-api`: mudou o pacote `default` no seed, mude `lqm/default-policies.json` junto |
 | `deploy/` | `docker-compose.yml` do ambiente local |
 | `.github/` `.gitlab-ci.yml.example` | CI e Dependabot, desativados com a extensão `.example` (remova-a para ligar; o Dependabot não atualiza o Liquibase) |
 

@@ -39,6 +39,8 @@ security:
   - oidc: []
 
 tags:
+  - name: Ide
+    description: What the IntelliJ plugin asks as the signed-in developer.
   - name: Ingestion
     description: Receives operations from the collectors (starter, CLI and scanner).
   - name: Operations
@@ -596,6 +598,95 @@ paths:
         '401': { $ref: '#/components/responses/NaoAutenticado' }
         '404': { $ref: '#/components/responses/NaoEncontrado' }
         '422': { $ref: '#/components/responses/PayloadInvalido' }
+
+  /projects/{id}/ide/policies:
+    get:
+      tags: [Ide]
+      operationId: getIdePolicies
+      summary: The effective check package for the IDE plugin, as the signed-in developer
+      description: |
+        The same answer as `/policies/effective` (precedence stage > changelog > project > workspace), for a project the caller can
+        see, with the user's token instead of a service token: nobody hands a service token to a laptop.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: env, in: query, required: true, schema: { type: string }, example: DEV }
+        - { name: changelog, in: query, schema: { type: string } }
+      responses:
+        '200':
+          description: Effective package
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EffectivePolicies' }
+        '401': { $ref: '#/components/responses/NaoAutenticado' }
+        '404': { $ref: '#/components/responses/NaoEncontrado' }
+
+  /projects/{id}/ide/changesets:
+    post:
+      tags: [Ide]
+      operationId: getIdeChangesetStates
+      summary: Where the changesets of the file open in the IDE are, environment by environment
+      description: |
+        For each changeset sent (id, author, filePath and the checksum the editor computes now), one entry per environment where it is
+        known, with the worst status among that environment's databases (FAILED, then EXECUTED, then the rest), when it was deployed,
+        the checksum that ran and `edited`: true when the editor's checksum differs from the one that ran, which makes the next deploy
+        fail validation. A POST because it carries the file's changesets; it only reads.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [changesets]
+              properties:
+                changesets:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      id: { type: string }
+                      author: { type: string }
+                      filePath: { type: string }
+                      checksum: { type: string }
+      responses:
+        '200':
+          description: The states
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  environments:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        code: { type: string }
+                        name: { type: string }
+                        production: { type: boolean }
+                  changesets:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: string }
+                        author: { type: string }
+                        filePath: { type: string }
+                        states:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              environment: { type: string }
+                              status: { type: string }
+                              deployedAt: { type: string, format: date-time }
+                              connection: { type: string }
+                              appliedChecksum: { type: string }
+                              edited: { type: boolean }
+                              databases: { type: integer }
+        '401': { $ref: '#/components/responses/NaoAutenticado' }
+        '404': { $ref: '#/components/responses/NaoEncontrado' }
 
   /changesets/{id}/versions:
     get:

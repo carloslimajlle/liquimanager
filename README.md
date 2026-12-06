@@ -19,7 +19,8 @@ limpo (**drift**), vigia quem mexeu fora do processo e mostra tudo numa interfac
 | Login (Keycloak, Authorization Code + PKCE), RBAC por permissão, segregação de funções, auditoria encadeada | Implementados. |
 | Drift e scanner | Testados em PostgreSQL e em **SQL Server 2022 real**. |
 | GitLab (leitura de arquivos, gatilho de promoção, comentário no MR) | Exercitado contra um GitLab CE real (`deploy/gitlab-poc`). |
-| IA (D-13), extensão de IDE | **Não feitos.** A IA nasce desligada por decisão. |
+| Plugin do IntelliJ | As políticas no editor com o mesmo motor da esteira (sem servidor, ou com o pacote do projeto após o login pelo SSO), o estado de cada changeset por ambiente na margem, o erro ao editar um changeset já aplicado, ações no banco local que recusam bancos compartilhados e a janela LiquiManager ([`lqm-intellij`](lqm-intellij/README.md)). |
+| IA (D-13) | **Não feita.** Nasce desligada por decisão. |
 | Rollback pela UI | Um runner (`lqm runner`, serviço ou pontual) que roda onde você quiser: Docker, systemd, cron, GitLab, Kubernetes (D-19). Exemplos em `deploy/examples/runner/`. |
 
 O contrato da API está em [`contracts/openapi.yaml`](contracts/openapi.yaml); o guia para contribuir, em [CONTRIBUTING.md](CONTRIBUTING.md).
@@ -59,6 +60,7 @@ veja [deploy/mssql](deploy/mssql/README.md); para o **GitLab** de teste, [deploy
 | `lqm-cli/` | O comando `lqm` |
 | `lqm-spring-boot-starter/` | Auto-configuração para serviços que rodam Liquibase no startup |
 | `lqm-web/` | A SPA (React, Vite, Tailwind) |
+| `lqm-intellij/` | O plugin do IntelliJ (Gradle, fora do reator Maven) |
 | `helm/` | Helm chart de produção e o guia de instalação em Kubernetes |
 | `deploy/` | Compose do ambiente local, Keycloak, SQL Server e o GitLab de teste |
 

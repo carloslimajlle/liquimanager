@@ -8,6 +8,13 @@ build/
 .mvn/timing.properties
 dependency-reduced-pom.xml
 
+# --- Gradle (lqm-intellij) ---
+.gradle/
+.kotlin/
+!lqm-intellij/gradle/wrapper/gradle-wrapper.jar
+# The IntelliJ Platform Gradle Plugin's sandbox and caches
+.intellijPlatform/
+
 # --- Node / frontend (lqm-web) ---
 node_modules/
 dist/

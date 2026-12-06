@@ -1,0 +1,7 @@
+<idea-plugin>
+    <extensions defaultExtensionNs="com.intellij">
+        <!-- With the Database plugin a .sql file is SQL; the dialects (T-SQL, PostgreSQL...) derive from it. -->
+        <externalAnnotator language="SQL"
+                           implementationClass="io.github.carloslimajlle.liquimanager.intellij.LqmPolicyAnnotator"/>
+    </extensions>
+</idea-plugin>
